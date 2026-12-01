@@ -1,0 +1,4 @@
+- [x] Add KhyatiBCA (code 725) and its supplied Maps link to both site versions.
+- [ ] Resolve the compatibility issue from the TanStack package update.
+- [ ] Refresh both site versions with a light, modern glass-card design for students.
+- [ ] Verify search, Maps links, and appearance on desktop and mobile.

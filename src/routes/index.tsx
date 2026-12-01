@@ -12,13 +12,21 @@ export const Route = createFileRoute("/")({
         content:
           "Find your Gujarat University practical exam centre and open Google Maps navigation instantly.",
       },
+      { property: "og:title", content: "Gujarat University Practical Exam Centres" },
+      {
+        property: "og:description",
+        content:
+          "Find your Gujarat University practical exam centre and open Google Maps navigation instantly.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
 
 type College = {
-  code: string;
-  short: string;
+  code?: string;
+  short?: string;
   name: string;
   address: string;
   maps: string;
@@ -38,12 +46,13 @@ const colleges: College[] = [
   { code: "724", short: "ASIABCA", name: "Asia Pacific BCA College", address: "Bhoyani - 382145, Dist. Ahmedabad", maps: "https://www.google.com/maps/search/?api=1&query=Asia+Pacific+BCA+College+Bhoyani+Ahmedabad" },
   { code: "730", short: "PRSDTBCA", name: "President Insti. of Comp. Appli.", address: "Shayona Study Campus, Ghatlodia, Ahmedabad - 61", maps: "https://www.google.com/maps/search/?api=1&query=President+Institute+of+Computer+Application+Ghatlodia+Ahmedabad" },
   { code: "770", short: "KDPBCA", name: "Shri Kirithbai Dahyabhai Patel (Devgadh) Umiya B.C.A College", address: "Umiya Campus, Sola, Ahmedabad - 60", maps: "https://www.google.com/maps/search/?api=1&query=Shri+Kirithbai+Dahyabhai+Patel+Umiya+BCA+College+Sola+Ahmedabad" },
+  { code: "725", short: "KhyatiBCA", name: "Khyati School of Computer Applications", address: "At & Post Palodia, Ahmedabad - 380058", maps: "https://share.google/8w0tFMb33PH2JeThN" },
 ];
 
 function Index() {
   const [query, setQuery] = useState("");
   const [showTop, setShowTop] = useState(false);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [copiedCollege, setCopiedCollege] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 400);
@@ -58,16 +67,17 @@ function Index() {
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.address.toLowerCase().includes(q) ||
-        c.code.includes(q) ||
-        c.short.toLowerCase().includes(q),
+        c.code?.includes(q) ||
+        c.short?.toLowerCase().includes(q),
     );
   }, [query]);
 
   const copyAddress = async (c: College) => {
     try {
       await navigator.clipboard.writeText(`${c.name} — ${c.address}`);
-      setCopiedCode(c.code);
-      setTimeout(() => setCopiedCode((v) => (v === c.code ? null : v)), 1500);
+      const collegeId = c.code ?? c.name;
+      setCopiedCollege(collegeId);
+      setTimeout(() => setCopiedCollege((v) => (v === collegeId ? null : v)), 1500);
     } catch {
       /* noop */
     }
@@ -76,9 +86,9 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/5 to-background">
+      <header className="relative overflow-hidden border-b border-border/70 bg-secondary/55">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14 text-center">
-          <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
+          <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
             <GraduationCap className="h-6 w-6" />
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-primary">
@@ -91,7 +101,7 @@ function Index() {
       </header>
 
       {/* Sticky search */}
-      <div className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <div className="sticky top-0 z-20 border-b border-border/70 bg-background/75 backdrop-blur-xl">
         <div className="mx-auto max-w-5xl px-4 py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -101,7 +111,7 @@ function Index() {
               placeholder="Search by college, area, or code…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-xl border border-input bg-card pl-10 pr-4 py-3 text-sm shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-lg border border-input/80 bg-card/85 pl-10 pr-4 py-3 text-sm shadow-sm outline-none backdrop-blur-md transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -120,17 +130,19 @@ function Index() {
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {filtered.map((c, i) => (
               <li
-                key={c.code}
-                className="group animate-fade-in rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+                key={c.code ?? c.name}
+                className="group animate-fade-in rounded-lg border border-border/70 bg-card/80 p-5 shadow-glass backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glass-hover"
                 style={{ animationDelay: `${Math.min(i * 30, 300)}ms`, animationFillMode: "both" }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="inline-block rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                      Code {c.code} · {c.short}
-                    </span>
+                    {c.code && c.short && (
+                      <span className="inline-block rounded-md border border-accent/60 bg-accent/75 px-2 py-0.5 text-xs font-semibold text-accent-foreground">
+                        Code {c.code} · {c.short}
+                      </span>
+                    )}
                     <h2 className="mt-2 text-base sm:text-lg font-semibold leading-snug text-foreground">
-                      {c.name} ({c.short})
+                      {c.name}{c.short ? ` (${c.short})` : ""}
                     </h2>
                     <a
                       href={c.maps}
@@ -149,7 +161,7 @@ function Index() {
                     href={c.maps}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-[0.98]"
                   >
                     <Navigation className="h-4 w-4" />
                     Open in Google Maps
@@ -158,9 +170,9 @@ function Index() {
                     type="button"
                     onClick={() => copyAddress(c)}
                     aria-label="Copy address"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border/80 bg-card/85 text-muted-foreground backdrop-blur-sm transition hover:border-primary/40 hover:text-primary"
                   >
-                    {copiedCode === c.code ? (
+                    {copiedCollege === (c.code ?? c.name) ? (
                       <Check className="h-4 w-4 text-primary" />
                     ) : (
                       <Copy className="h-4 w-4" />
@@ -183,7 +195,7 @@ function Index() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 animate-fade-in"
+          className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glass-hover transition hover:scale-105 animate-fade-in"
         >
           <ArrowUp className="h-5 w-5" />
         </button>
